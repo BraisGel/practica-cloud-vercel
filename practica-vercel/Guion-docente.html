@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lametón · Guion docente y temporizador</title>
+<style>
+*{box-sizing:border-box}
+:root{--rojo:#a80b2b;--crema:#fffbf5;--rosa:#ffd7e1;--azul:#18364e;--tinta:#37212b}
+body{margin:0 auto;width:min(1140px,91%);background:var(--crema);color:var(--tinta);font:1.04rem/1.5 system-ui,sans-serif}
+header,footer,.botones{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{margin:27px 0 23px}header b{font:bold italic 2.4rem Georgia,serif;color:var(--rojo);letter-spacing:-.05em}
+header span,.etiqueta,small{font-size:.77rem;letter-spacing:.09em;text-transform:uppercase;font-weight:750}
+h1,h2,h3,p{margin:0}h1,h2{font:bold clamp(2rem,4vw,3.8rem)/1 Georgia,serif;letter-spacing:-.04em;color:var(--rojo)}
+p{max-width:83ch}p+p,h3+p,li+li{margin-top:.6em}
+a{color:var(--azul);text-underline-offset:.2em}
+.pantalla{display:grid;grid-template-columns:1.26fr 1fr;border:1px solid var(--rojo);border-radius:24px;overflow:hidden}
+.reloj{background:var(--rosa);padding:clamp(22px,3vw,42px);display:flex;flex-direction:column;justify-content:space-between;color:var(--rojo)}
+#tiempo{font-size:clamp(4.5rem,9vw,8.5rem);font-weight:760;letter-spacing:-.065em;font-variant-numeric:tabular-nums;line-height:1.1;display:block;margin-left:-.035em}
+#texto{font-size:1.09rem;margin-top:12px;color:var(--tinta);min-height:4.7em}
+#fase{font-size:clamp(1.9rem,3.2vw,2.7rem);margin-top:22px}
+.botones{justify-content:flex-start;flex-wrap:wrap;margin-top:22px}
+button{color:inherit;font:inherit;cursor:pointer;background:transparent;border:0}
+.botones button{border:1.4px solid var(--rojo);padding:10px 24px;border-radius:3em;font-size:.98rem;font-weight:700}
+#control{background:var(--rojo);color:white}
+button:hover,summary:hover{text-decoration:underline;text-underline-offset:4px}button:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid #1972cc;outline-offset:3px}
+nav{display:flex;flex-direction:column;padding:clamp(20px,3vw,42px);justify-content:center;gap:4px}
+nav .etiqueta{margin-bottom:13px}
+nav button{display:flex;align-items:center;gap:18px;border-radius:10px;line-height:1.25;font-weight:680;min-height:55px;padding:12px 10px;text-align:left;width:100%}
+nav button span{font-size:.9rem;font-weight:750;white-space:nowrap;color:var(--rojo);font-variant-numeric:tabular-nums}
+nav button[aria-current=step]{background:#ffe488}
+nav small{display:block;color:#624e56;text-transform:none;font-weight:500;letter-spacing:0;font-size:.84rem;margin-top:14px}
+.material{display:flex;flex-wrap:wrap;gap:14px 28px;padding-block:20px;font-size:.95rem;font-weight:700}
+details{border-top:1px solid #d6b8bf;padding:16px 0}
+summary{font-size:1.17rem;font-weight:720;color:var(--rojo);cursor:pointer}
+details section{padding:10px 0 12px}
+h3{font-size:1.03rem;margin-top:.85rem}
+table{width:100%;border-collapse:collapse;font-size:.98rem}td,th{padding:.68rem;text-align:left;border-bottom:1px solid #e6cad0;vertical-align:top}th{color:var(--rojo)}td:first-child{width:11%;font-weight:700}
+footer{padding:16px 0 30px;border-top:1px solid #d6b8bf;font-size:.87rem}
+.creditos p{font-size:.92rem}
+@media(max-width:800px){.pantalla{grid-template-columns:1fr}#tiempo{font-size:clamp(4.3rem,20vw,7.5rem)}nav button{min-height:44px}header span{text-align:right;font-size:.7rem}.botones button{padding:9px 16px}.reloj{padding:26px 20px}#texto{min-height:0}nav{padding:20px 14px}nav button{gap:12px}}
+@media print{.reloj,footer,nav small,.creditos,.material{display:none}.pantalla{display:block;border:0}nav{display:grid;grid-template-columns:1fr 1fr;padding:0;gap:0}nav .etiqueta{display:none}nav button{min-height:0;padding:4px}nav button[aria-current=step]{background:none}details:not(.creditos)>section,details:not(.creditos)::details-content{display:block;content-visibility:visible}body,table,nav button,nav button span{font-size:10pt}header,details,details section{padding:4px 0;margin:3px 0}summary{font-size:12pt}th,td{padding:4px}details{break-inside:avoid}a{color:inherit;text-decoration:none}}
+</style>
+</head>
+<body>
+<header><b>Lametón</b><span>Guion docente · Taller de Vercel</span></header>
+<main>
+<div class="pantalla">
+<section class="reloj" aria-label="Temporizador de clase">
+  <div><p class="etiqueta" id="estado">Tiempo restante · En pausa</p>
+  <output id="tiempo" role="timer" aria-live="off">60:00</output></div>
+  <div aria-live="polite"><h1 id="fase">Prueba local</h1>
+  <p id="texto">Abre la web en tu equipo. ¿Podría un cliente ver el horario si le enviaras la dirección que aparece ahora en el navegador?</p></div>
+  <div class="botones"><button id="control">Empezar</button><button id="reiniciar">Reiniciar</button></div>
+</section>
+<nav aria-label="Saltar al inicio de una fase">
+  <p class="etiqueta">Plan de la sesión</p>
+  <button data-min="0" aria-current="step"><span>00–05</span>Prueba local</button>
+  <button data-min="5"><span>05–18</span>Publicación en Vercel</button>
+  <button data-min="18"><span>18–28</span>Activar Web Analytics</button>
+  <button data-min="28"><span>28–45</span>Prueba de tráfico</button>
+  <button data-min="45"><span>45–55</span>Dominio o simulación</button>
+  <button data-min="55"><span>55–60</span>Entrega al cliente</button>
+  <small>Pulsa una fase para situar el reloj al inicio de ese tramo. Mantén esta pestaña abierta durante la sesión.</small>
+</nav>
+</div>
+<div class="material">
+  <a href="Practica-Vercel-Lameton.pdf" target="_blank" rel="noopener">Guía y ficha de entrega</a>
+  <a href="Lameton-web.zip" download>ZIP para el alumnado</a>
+  <a href="Lameton/index.html" target="_blank" rel="noopener">Ver la web local</a>
+  <a href="https://vercel.com/drop" target="_blank" rel="noopener">Abrir Vercel Drop</a>
+</div>
+<details><summary>Antes de la clase y puntos de control</summary>
+<section>
+<p><strong>Reparte solo el PDF y el ZIP.</strong> Pide que traigan una cuenta verificada de Vercel. El plan Hobby es adecuado para esta simulación personal sin actividad comercial. Si falta una cuenta o un móvil, forma parejas y utiliza dos ordenadores.</p>
+<h3>Expón el encargo</h3>
+<p>«Nos llamamos Lametón y hacemos helados en el Cabanyal. Queremos que cualquiera pueda ver la carta y el horario desde el móvil. ¿Nos dais un enlace y nos explicáis cómo sabremos si lo usa la gente?»</p>
+<h3>Comprueba el avance</h3>
+<ul>
+<li><strong>Minuto 18.</strong> Pide que abran la URL de producción en una ventana privada. Deben poder leer el horario sin iniciar sesión. Una captura del panel de administración no demuestra que la web sea pública.</li>
+<li><strong>Minuto 28.</strong> Comprueba que hayan habilitado Analytics y arrastrado la misma carpeta sobre el proyecto original. Repetir Drop desde su página inicial crea un proyecto nuevo.</li>
+<li><strong>Minuto 45.</strong> Cada pareja debe saber qué ha medido y qué no puede deducir. Pregunta si hay pruebas de que la fresa guste más que el pistacho.</li>
+<li><strong>Minuto 55.</strong> Cierra la parte de DNS aunque siga pendiente la verificación. Conserva la dirección de producción y dedica los cinco minutos finales a la entrega.</li>
+</ul>
+</section></details>
+<details><summary>Solución orientativa y preguntas de cierre</summary>
+<section>
+<h3>¿Cuántas personas han entrado realmente?</h3>
+<p>En cada web, una sola persona hace tres cargas en un ordenador y una en el móvil. En condiciones ideales se suman <strong>4 páginas vistas y unos 2 visitantes estimados</strong> si son dispositivos nuevos para el sitio. El identificador se renueva a diario. Importan la diferencia respecto al inicio y el razonamiento. Las visitas previas, otras personas y los bloqueadores pueden cambiar el resultado.</p>
+<h3>¿Qué le dirías al cliente?</h3>
+<p>«Durante la prueba de clase, dos dispositivos generaron cuatro vistas porque uno abrió la web tres veces. Para comprobar que se ve bien en el móvil, revisaría si se llega al horario con un solo toque».</p>
+<h3>¿Qué distingue las tres comprobaciones?</h3>
+<p><strong>Disponibilidad.</strong> Abrir el enlace sin sesión confirma el acceso en ese momento. <strong>Tráfico.</strong> Web Analytics muestra visitantes y vistas. Los saltos a los sabores no equivalen a páginas nuevas ni revelan preferencias. <strong>Rendimiento.</strong> Speed Insights sirve para estudiar la experiencia de carga. Es una ampliación opcional que requiere su propia configuración.</p>
+<h3>¿Y si el panel tarda?</h3>
+<p>Revisa que la sesión esté en el proyecto adecuado, el filtro sea Production y el último despliegue sea posterior a Enable. Si el script da 404, vuelve a desplegar sobre el mismo proyecto. Si está bloqueado, prueba otro navegador sin extensiones. Un estado 2xx en la solicitud <code>/view</code> acredita la recepción de la petición. Acepta «pendiente» en las cifras. No inventes visitas.</p>
+<h3>Dominio simulado</h3>
+<p>Para <code>helados.example.com</code> se espera un CNAME, normalmente con nombre <code>helados</code> y el destino indicado en Settings / Domains. Para la raíz se suele usar un registro A. Se evalúa por igual la simulación. No hace falta comprar ni modificar un dominio.</p>
+</section></details>
+<details><summary>Rúbrica de evaluación · 10 puntos</summary>
+<section>
+<table>
+<thead><tr><th>Puntos</th><th>Evidencia observable</th></tr></thead>
+<tbody>
+<tr><td>4</td><td>Enlace público de producción que abre sin cuenta (2), diseño y fotos completos (1), sabores y horario accesibles en móvil o ventana estrecha (1).</td></tr>
+<tr><td>2</td><td>Analytics habilitado y segundo despliegue en el mismo proyecto (1). Captura del panel o de la petición de vista aceptada (1).</td></tr>
+<tr><td>2</td><td>Explicación correcta de visitante y vista (1). Comparación de la prueba con su predicción, incluyendo posibles diferencias o límites (1).</td></tr>
+<tr><td>1</td><td>Registro DNS real o simulado con tipo, nombre, procedencia del destino y estado.</td></tr>
+<tr><td>1</td><td>Dos frases para el cliente que distinguen el tráfico de clase de la demanda real y proponen una comprobación útil.</td></tr>
+</tbody>
+</table>
+</section></details>
+<details class="creditos"><summary>Referencias y recursos de diseño</summary><section>
+<p>Consulta la documentación oficial sobre <a href="https://vercel.com/docs/drop">Drop</a>, <a href="https://vercel.com/docs/analytics/quickstart">activación</a>, <a href="https://vercel.com/docs/analytics">métricas</a>, <a href="https://vercel.com/docs/analytics/troubleshooting">diagnóstico</a>, <a href="https://vercel.com/docs/speed-insights">rendimiento</a>, <a href="https://vercel.com/docs/domains/working-with-domains/add-a-domain">dominios</a> y <a href="https://vercel.com/legal/terms">uso de Hobby</a>.</p>
+<p>Claude propuso el nombre, el lema y la prueba en parejas. El negocio y la dirección son ficticios. El CSS incluye las fuentes Shrikhand, Fraunces y DM Sans con licencia SIL OFL y tres imágenes creadas con el generador integrado de OpenAI. Estas son las instrucciones de generación originales.</p>
+<h3>Cucurucho</h3><p lang="en">Use case: ads-marketing. Asset type: a photographic cutout for a Spanish gelateria's home page. Make a gorgeous, craveable, photorealistic double scoop Italian ice cream in a CLASSIC long pointed golden brown rolled waffle cone, standing upright and isolated on transparent background. Portrait orientation. Straight-on hero product photo. A voluptuous very generous scoop of vivid pink strawberry gelato with a few bright red strawberry swirls and tiny real fruit flecks sitting directly on top of a generous pale pistachio green scoop with scattered crushed pistachios. The scoops are individual, round, beautifully hand-scooped but slightly messy, natural ruffly edges, velvety texture, dense cream, fresh glossy sunlit highlights and one or two delicious thick melting drips over the crisp waffle. Summer advertising shot, tactile with real imperfections and vibrant color, professional high contrast light from upper left. Both scoops wider than the cone. Composition: ONLY this single product centered, filling the image height from very top of the pink scoop to the very bottom sharp tip with a little breathing room on all sides. Absolutely no cropping. No cherry or other garnish, no hands, no text, no wrapper, no background, no cast shadow, no outline.</p>
+<h3>Sabores</h3><p lang="en">Use case: ads-marketing. Asset type: a photographic strip of three individual gelato flavor cutouts for an artisan ice cream shop menu. Landscape panoramic image, aspect ratio 3:1. Fully transparent background. A single horizontal row with THREE separate non-overlapping round real ice cream scoops, each perfectly centered in its own equal third of the width, generous CLEAR GAP between them, all the same size, each one seen from directly above. LEFT is vivid strawberry pink ice cream with a few red strawberry swirls and flecks of real fruit. MIDDLE is pale light green pistachio gelato sprinkled with some small chopped green pistachios. RIGHT is warm dark chocolate fudge gelato with fine chocolate flakes. Each single full scoop has a roughly circular outline, indulgent rich creamy round dome, hand scooped with lots of tactile, imperfect ruffled curled ribbons around the edges, velvety texture, glossy highlights. Bright summer advertising photo, 90 degree top down macro product photography, crisp light from the upper left. All three are fully in frame with margin. Strictly isolated, nothing else. No bowl, no cones, no spoons, no scattered decoration, no shadows on background, no writing, no watermark.</p>
+<h3>Fachada</h3><p lang="en">Use case: photorealistic-natural. A charming photorealistic editorial photograph of a tiny independent artisan gelato shop in a pale pastel pink stucco facade in a Mediterranean seaside neighborhood of Valencia. Straight-on, square composition, tight enough to see the handmade gelato in the service opening but showing a little surrounding street, a traditional striped scalloped awning in cherry red and warm ivory, and a charming hand painted single word over the awning “Lametón” in thick rounded vintage cherry red Cooper Black italic lettering, exact spelling with acute accent on ó. One wide open service hatch with colorful delicious fresh gelato in a glass display case, teetering stacks of cones, retro cream tiled counter and warmly lit interior, a small round outdoor bistro table and two glossy red metal chairs below. A terracotta pot with a young lemon tree on the left. Strong warm slanting summer sunlight and cool leaf shadows, analog film grain, elegant candid summer travel photography. No people, no other legible words, no signs, no posters or menus, no watermarks.</p>
+</section></details>
+</main>
+<footer>Material para el profesorado · Mantén este archivo fuera de la carpeta que se sube a Vercel.</footer>
+<script>
+const fases = [...document.querySelectorAll('nav button')];
+const titulos = fases.map(b=>b.lastChild.textContent.trim());
+const frases = [
+  document.querySelector('#texto').textContent,
+  'Sube la carpeta a Vercel Drop. Intercambia tu URL de producción con otra persona y comprueba que puede abrirla sin iniciar sesión.',
+  'Activa Analytics y vuelve a subir la carpeta sobre el mismo proyecto en el panel. Comprueba el último despliegue en Production.',
+  'Predice qué ocurrirá con una apertura, dos recargas y una visita desde el móvil. Después compara la diferencia de vistas y visitantes.',
+  'Usa un subdominio libre con permiso o simula helados.example.com. ¿Qué registro necesitas y de dónde obtienes el destino?',
+  'Entrega el enlace, la ficha y las dos capturas. Resume en dos frases lo que has aprendido sobre las visitas.',
+  'Recoge las entregas. ¿Qué sabe ahora la heladería sobre su web y qué le falta por averiguar?'
+];
+const mostrar=document.querySelector('#tiempo'), control=document.querySelector('#control');
+let transcurrido=0, inicio=null, previa=-1;
+function total(){return transcurrido+(inicio===null?0:Date.now()-inicio)}
+function actualizar(){
+  const segundos=Math.max(0,3600-Math.floor(total()/1000));
+  const etapa=segundos===0?6:fases.filter(b=>Number(b.dataset.min)*60<=3600-segundos).length-1;
+  if(segundos===0){inicio=null;transcurrido=3600000}
+  const cifra=[Math.floor(segundos/60),segundos%60].map(n=>String(n).padStart(2,'0')).join(':');
+  if(mostrar.textContent!==cifra)mostrar.textContent=cifra;
+  if(previa!==etapa){
+    document.querySelector('#fase').textContent=titulos[etapa]||'Fin de la práctica';
+    document.querySelector('#texto').textContent=frases[etapa];
+    fases.forEach((b,i)=>i===etapa?b.setAttribute('aria-current','step'):b.removeAttribute('aria-current'));
+    previa=etapa;
+  }
+  const estado=segundos===0?'Tiempo agotado':inicio===null?'Tiempo restante · En pausa':'Tiempo restante';
+  const accion=segundos===0?'Volver a empezar':inicio!==null?'Pausar':transcurrido?'Continuar':'Empezar';
+  if(control.textContent!==accion)control.textContent=accion;
+  if(document.querySelector('#estado').textContent!==estado)document.querySelector('#estado').textContent=estado;
+}
+control.onclick=()=>{
+  if(inicio===null){if(transcurrido>=3600000)transcurrido=0;inicio=Date.now()}
+  else {transcurrido=total();inicio=null}
+  actualizar()
+};
+document.querySelector('#reiniciar').onclick=()=>{inicio=null;transcurrido=0;actualizar()};
+fases.forEach(b=>b.onclick=()=>{transcurrido=Number(b.dataset.min)*60000;if(inicio!==null)inicio=Date.now();actualizar()});
+actualizar();setInterval(actualizar,250);
+</script>
+</body>
+</html>
